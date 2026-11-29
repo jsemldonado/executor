@@ -22,12 +22,14 @@ import {
   type DurableDeclarations,
   type Executor,
   type RepositoryBackend,
+  AppCallAuthority,
 } from "@executor-js/sdk/core";
 import {
   HostedBackground,
   HostedExecutor,
   ScheduledAuthority,
   makeScheduledAuthority,
+  makeAppCallAuthority,
   OrganizationIcons,
   makeOrganizationIcons,
   OrganizationDefaults,
@@ -198,6 +200,7 @@ export const selfHostExecutorServices = <E, R>(
       );
       const initialize = yield* organizationDefaults(executor, origin, api.document, false);
       const scheduleAuthority = yield* makeScheduledAuthority(executor);
+      const appCallAuthority = yield* makeAppCallAuthority(executor);
       const hosted = withDeploySetupWake(withExecutorAnalytics(executor));
       const groupDatabase = yield* SqlClient.SqlClient;
       const workflowRequests = yield* workerdHostHandler({
@@ -209,6 +212,7 @@ export const selfHostExecutorServices = <E, R>(
         Layer.succeed(SelfHostRegistry, readRegistry),
         Layer.succeed(SelfHostAuth, auth),
         Layer.succeed(ScheduledAuthority, scheduleAuthority),
+        Layer.succeed(AppCallAuthority, appCallAuthority),
         Layer.succeed(GroupDatabase, Effect.succeed(groupDatabase)),
         Layer.succeed(OrganizationIcons, makeOrganizationIcons(blobs)),
         Layer.succeed(AppGitOrigins, () => [new URL(origin).origin]),
