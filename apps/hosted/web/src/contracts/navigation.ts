@@ -125,6 +125,7 @@ export function hostedPageTitle(
   if (page === "connections") return "Connect account";
   if (page === "apps") return item === "add" ? "App catalog" : item ? "App" : "Apps";
   if (page === "accounts") return "Accounts";
+  if (page === "workflows") return item ? "Workflow" : "Workflows";
   return "Dashboard";
 }
 

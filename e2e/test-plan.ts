@@ -10580,6 +10580,17 @@ export const scenarios = plan({
       local: na("This scenario uses hosted app management routes."),
     },
   },
+  workflowsSection: {
+    fixtures: "actors",
+    file: "workflows-section.spec.ts",
+    title:
+      "the Workflows section lists each app's workflows with the apps they use, and a workflow page shows those apps and its runs",
+    targets: {
+      "self-host": scheduled,
+      cloud: na("Same dashboard pages; covered on self-host"),
+      local: na("This scenario uses hosted dashboard routes."),
+    },
+  },
   workflowControls: {
     fixtures: "actors",
     file: "workflow-controls.spec.ts",

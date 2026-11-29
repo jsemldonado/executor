@@ -131,6 +131,7 @@ export const makeWorkflowRuns = (
   crypto: HostCrypto,
   declarations: Declarations,
   backend?: WorkflowRuntime,
+  calls?: (state: InvocationSnapshot) => NonNullable<WorkflowHostControls["call"]>,
 ) => {
   const db = database(storage);
   const read = (run: WorkflowRunId, app?: AppId) =>
@@ -227,7 +228,10 @@ export const makeWorkflowRuns = (
           )),
           hostApi: declarations.hostApi(state.version),
           database: ownsDatabase(state.version.requirements),
-          workflowControls: controls(state),
+          workflowControls: {
+            ...controls(state),
+            ...(calls === undefined ? {} : { call: calls(state) }),
+          },
         };
       }),
       "credentials",

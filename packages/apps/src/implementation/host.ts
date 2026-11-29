@@ -767,6 +767,7 @@ function dispatch(
                   files,
                   fetch: yield* appInvocationFetch(signal),
                   signal,
+                  tools: appTools,
                   runId: execution.runId,
                   stepId,
                   idempotencyKey: stepId,

@@ -11,6 +11,7 @@ import {
   UserCircleIcon,
   UserGroupIcon,
   UserIcon,
+  WorkflowSquare01Icon,
 } from "@hugeicons/core-free-icons";
 import type { ReactNode } from "react";
 import { parseAccountSearch } from "../../contracts/navigation.ts";
@@ -22,6 +23,7 @@ import { useDocumentationUrl } from "../documentation.ts";
 
 const items = [
   { to: "/org/$organizationSlug/apps", label: "Apps", icon: BoxesIcon },
+  { to: "/org/$organizationSlug/workflows", label: "Workflows", icon: WorkflowSquare01Icon },
   { to: "/org/$organizationSlug/connect", label: "Connections", icon: ConnectIcon },
   { to: "/org/$organizationSlug/accounts", label: "Accounts", icon: UserCircleIcon },
   { to: "/org/$organizationSlug/approvals", label: "Approvals", icon: Shield01Icon },

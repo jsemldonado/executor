@@ -38,11 +38,13 @@ import { Route as OrgOrganizationSlugConnectConnectionIdRouteImport } from './ro
 import { Route as OrgOrganizationSlugConnectionsConnectionIdRouteImport } from './routes/org.$organizationSlug.connections.$connectionId'
 import { Route as OrgOrganizationSlugGroupsIndexRouteImport } from './routes/org.$organizationSlug.groups.index'
 import { Route as OrgOrganizationSlugGroupsGroupIdRouteImport } from './routes/org.$organizationSlug.groups.$groupId'
+import { Route as OrgOrganizationSlugWorkflowsIndexRouteImport } from './routes/org.$organizationSlug.workflows.index'
 import { Route as OrgOrganizationSlugSetupAccountsRouteImport } from './routes/org.$organizationSlug_.setup.accounts'
 import { Route as OrgOrganizationSlugSetupAssistantRouteImport } from './routes/org.$organizationSlug_.setup.assistant'
 import { Route as OrgOrganizationSlugAppsAppIdSetupRouteImport } from './routes/org.$organizationSlug.apps.$appId_.setup'
 import { Route as OrgOrganizationSlugAppsAddIndexRouteImport } from './routes/org.$organizationSlug.apps.add.index'
 import { Route as OrgOrganizationSlugWebhooksAppIdSubscriptionIdRouteImport } from './routes/org.$organizationSlug.webhooks.$appId.$subscriptionId'
+import { Route as OrgOrganizationSlugWorkflowsAppIdWorkflowRouteImport } from './routes/org.$organizationSlug.workflows.$appId.$workflow'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -204,6 +206,12 @@ const OrgOrganizationSlugGroupsGroupIdRoute =
     path: '/groups/$groupId',
     getParentRoute: () => OrgOrganizationSlugRoute,
   } as any)
+const OrgOrganizationSlugWorkflowsIndexRoute =
+  OrgOrganizationSlugWorkflowsIndexRouteImport.update({
+    id: '/workflows/',
+    path: '/workflows/',
+    getParentRoute: () => OrgOrganizationSlugRoute,
+  } as any)
 const OrgOrganizationSlugSetupAccountsRoute =
   OrgOrganizationSlugSetupAccountsRouteImport.update({
     id: '/accounts',
@@ -232,6 +240,12 @@ const OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute =
   OrgOrganizationSlugWebhooksAppIdSubscriptionIdRouteImport.update({
     id: '/webhooks/$appId/$subscriptionId',
     path: '/webhooks/$appId/$subscriptionId',
+    getParentRoute: () => OrgOrganizationSlugRoute,
+  } as any)
+const OrgOrganizationSlugWorkflowsAppIdWorkflowRoute =
+  OrgOrganizationSlugWorkflowsAppIdWorkflowRouteImport.update({
+    id: '/workflows/$appId/$workflow',
+    path: '/workflows/$appId/$workflow',
     getParentRoute: () => OrgOrganizationSlugRoute,
   } as any)
 
@@ -267,8 +281,10 @@ export interface FileRoutesByFullPath {
   '/org/$organizationSlug/approvals/': typeof OrgOrganizationSlugApprovalsIndexRoute
   '/org/$organizationSlug/apps/': typeof OrgOrganizationSlugAppsIndexRoute
   '/org/$organizationSlug/groups/': typeof OrgOrganizationSlugGroupsIndexRoute
+  '/org/$organizationSlug/workflows/': typeof OrgOrganizationSlugWorkflowsIndexRoute
   '/org/$organizationSlug/apps/$appId/setup': typeof OrgOrganizationSlugAppsAppIdSetupRoute
   '/org/$organizationSlug/webhooks/$appId/$subscriptionId': typeof OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute
+  '/org/$organizationSlug/workflows/$appId/$workflow': typeof OrgOrganizationSlugWorkflowsAppIdWorkflowRoute
   '/org/$organizationSlug/apps/add/': typeof OrgOrganizationSlugAppsAddIndexRoute
 }
 export interface FileRoutesByTo {
@@ -301,8 +317,10 @@ export interface FileRoutesByTo {
   '/org/$organizationSlug/approvals': typeof OrgOrganizationSlugApprovalsIndexRoute
   '/org/$organizationSlug/apps': typeof OrgOrganizationSlugAppsIndexRoute
   '/org/$organizationSlug/groups': typeof OrgOrganizationSlugGroupsIndexRoute
+  '/org/$organizationSlug/workflows': typeof OrgOrganizationSlugWorkflowsIndexRoute
   '/org/$organizationSlug/apps/$appId/setup': typeof OrgOrganizationSlugAppsAppIdSetupRoute
   '/org/$organizationSlug/webhooks/$appId/$subscriptionId': typeof OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute
+  '/org/$organizationSlug/workflows/$appId/$workflow': typeof OrgOrganizationSlugWorkflowsAppIdWorkflowRoute
   '/org/$organizationSlug/apps/add': typeof OrgOrganizationSlugAppsAddIndexRoute
 }
 export interface FileRoutesById {
@@ -338,8 +356,10 @@ export interface FileRoutesById {
   '/org/$organizationSlug/approvals/': typeof OrgOrganizationSlugApprovalsIndexRoute
   '/org/$organizationSlug/apps/': typeof OrgOrganizationSlugAppsIndexRoute
   '/org/$organizationSlug/groups/': typeof OrgOrganizationSlugGroupsIndexRoute
+  '/org/$organizationSlug/workflows/': typeof OrgOrganizationSlugWorkflowsIndexRoute
   '/org/$organizationSlug/apps/$appId_/setup': typeof OrgOrganizationSlugAppsAppIdSetupRoute
   '/org/$organizationSlug/webhooks/$appId/$subscriptionId': typeof OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute
+  '/org/$organizationSlug/workflows/$appId/$workflow': typeof OrgOrganizationSlugWorkflowsAppIdWorkflowRoute
   '/org/$organizationSlug/apps/add/': typeof OrgOrganizationSlugAppsAddIndexRoute
 }
 export interface FileRouteTypes {
@@ -376,8 +396,10 @@ export interface FileRouteTypes {
     | '/org/$organizationSlug/approvals/'
     | '/org/$organizationSlug/apps/'
     | '/org/$organizationSlug/groups/'
+    | '/org/$organizationSlug/workflows/'
     | '/org/$organizationSlug/apps/$appId/setup'
     | '/org/$organizationSlug/webhooks/$appId/$subscriptionId'
+    | '/org/$organizationSlug/workflows/$appId/$workflow'
     | '/org/$organizationSlug/apps/add/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -410,8 +432,10 @@ export interface FileRouteTypes {
     | '/org/$organizationSlug/approvals'
     | '/org/$organizationSlug/apps'
     | '/org/$organizationSlug/groups'
+    | '/org/$organizationSlug/workflows'
     | '/org/$organizationSlug/apps/$appId/setup'
     | '/org/$organizationSlug/webhooks/$appId/$subscriptionId'
+    | '/org/$organizationSlug/workflows/$appId/$workflow'
     | '/org/$organizationSlug/apps/add'
   id:
     | '__root__'
@@ -446,8 +470,10 @@ export interface FileRouteTypes {
     | '/org/$organizationSlug/approvals/'
     | '/org/$organizationSlug/apps/'
     | '/org/$organizationSlug/groups/'
+    | '/org/$organizationSlug/workflows/'
     | '/org/$organizationSlug/apps/$appId_/setup'
     | '/org/$organizationSlug/webhooks/$appId/$subscriptionId'
+    | '/org/$organizationSlug/workflows/$appId/$workflow'
     | '/org/$organizationSlug/apps/add/'
   fileRoutesById: FileRoutesById
 }
@@ -670,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgOrganizationSlugGroupsGroupIdRouteImport
       parentRoute: typeof OrgOrganizationSlugRoute
     }
+    '/org/$organizationSlug/workflows/': {
+      id: '/org/$organizationSlug/workflows/'
+      path: '/workflows'
+      fullPath: '/org/$organizationSlug/workflows/'
+      preLoaderRoute: typeof OrgOrganizationSlugWorkflowsIndexRouteImport
+      parentRoute: typeof OrgOrganizationSlugRoute
+    }
     '/org/$organizationSlug_/setup/accounts': {
       id: '/org/$organizationSlug_/setup/accounts'
       path: '/accounts'
@@ -703,6 +736,13 @@ declare module '@tanstack/react-router' {
       path: '/webhooks/$appId/$subscriptionId'
       fullPath: '/org/$organizationSlug/webhooks/$appId/$subscriptionId'
       preLoaderRoute: typeof OrgOrganizationSlugWebhooksAppIdSubscriptionIdRouteImport
+      parentRoute: typeof OrgOrganizationSlugRoute
+    }
+    '/org/$organizationSlug/workflows/$appId/$workflow': {
+      id: '/org/$organizationSlug/workflows/$appId/$workflow'
+      path: '/workflows/$appId/$workflow'
+      fullPath: '/org/$organizationSlug/workflows/$appId/$workflow'
+      preLoaderRoute: typeof OrgOrganizationSlugWorkflowsAppIdWorkflowRouteImport
       parentRoute: typeof OrgOrganizationSlugRoute
     }
   }
@@ -740,8 +780,10 @@ interface OrgOrganizationSlugRouteChildren {
   OrgOrganizationSlugApprovalsIndexRoute: typeof OrgOrganizationSlugApprovalsIndexRoute
   OrgOrganizationSlugAppsIndexRoute: typeof OrgOrganizationSlugAppsIndexRoute
   OrgOrganizationSlugGroupsIndexRoute: typeof OrgOrganizationSlugGroupsIndexRoute
+  OrgOrganizationSlugWorkflowsIndexRoute: typeof OrgOrganizationSlugWorkflowsIndexRoute
   OrgOrganizationSlugAppsAppIdSetupRoute: typeof OrgOrganizationSlugAppsAppIdSetupRoute
   OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute: typeof OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute
+  OrgOrganizationSlugWorkflowsAppIdWorkflowRoute: typeof OrgOrganizationSlugWorkflowsAppIdWorkflowRoute
   OrgOrganizationSlugAppsAddIndexRoute: typeof OrgOrganizationSlugAppsAddIndexRoute
 }
 
@@ -764,10 +806,14 @@ const OrgOrganizationSlugRouteChildren: OrgOrganizationSlugRouteChildren = {
     OrgOrganizationSlugApprovalsIndexRoute,
   OrgOrganizationSlugAppsIndexRoute: OrgOrganizationSlugAppsIndexRoute,
   OrgOrganizationSlugGroupsIndexRoute: OrgOrganizationSlugGroupsIndexRoute,
+  OrgOrganizationSlugWorkflowsIndexRoute:
+    OrgOrganizationSlugWorkflowsIndexRoute,
   OrgOrganizationSlugAppsAppIdSetupRoute:
     OrgOrganizationSlugAppsAppIdSetupRoute,
   OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute:
     OrgOrganizationSlugWebhooksAppIdSubscriptionIdRoute,
+  OrgOrganizationSlugWorkflowsAppIdWorkflowRoute:
+    OrgOrganizationSlugWorkflowsAppIdWorkflowRoute,
   OrgOrganizationSlugAppsAddIndexRoute: OrgOrganizationSlugAppsAddIndexRoute,
 }
 

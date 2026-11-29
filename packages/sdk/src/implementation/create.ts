@@ -109,6 +109,18 @@ export const createExecutor = (
       lifecycle: options.hooks,
       hostApi: options.hostApi,
     });
+    const callsFor = (
+      state: InvocationSnapshot,
+      elicitation?: ToolInvocationOptions["elicitation"],
+    ) =>
+      appCalls(
+        state,
+        {
+          call: (input, options) => tools.call(input, options),
+          resume: (input, options) => tools.resume(input, options),
+        },
+        elicitation,
+      );
     const workflows = makeWorkflowRuns(
       options.database,
       runtime,
@@ -117,21 +129,14 @@ export const createExecutor = (
       crypto,
       declarations,
       options.workflows,
+      callsFor,
     );
-    // Host controls an invocation may use: its app's workflows, and calls to the apps it uses.
     const controls = (
       state: InvocationSnapshot,
       elicitation?: ToolInvocationOptions["elicitation"],
     ): WorkflowHostControls => ({
       ...workflows.controls(state),
-      call: appCalls(
-        state,
-        {
-          call: (input, options) => tools.call(input, options),
-          resume: (input, options) => tools.resume(input, options),
-        },
-        elicitation,
-      ),
+      call: callsFor(state, elicitation),
     });
     const webhooks = makeWebhooks(
       options.database,

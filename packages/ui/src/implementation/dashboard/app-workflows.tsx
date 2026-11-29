@@ -135,7 +135,7 @@ function WorkflowBrowser<E>({
     </section>
   );
 }
-function WorkflowRuns<E>({
+export function WorkflowRuns<E>({
   workflow,
   workflows,
   bindings,

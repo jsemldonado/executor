@@ -1,4 +1,4 @@
-import type { AppCallHostControls } from "./app-calls.ts";
+import type { AppCallHostControls, AppTools } from "./app-calls.ts";
 /** Portable workflow declarations, run views and durable execution capabilities. */
 import { withLegacyKeys } from "@executor-js/utils/legacy-keys";
 import { Schema, type Effect } from "effect";
@@ -180,6 +180,7 @@ export type WorkflowStepContext<
   Requirements extends AppRequirements = AppRequirements,
   Scope extends AccountScope = "user",
 > = Omit<AppContext<Requirements, Scope>, "elicit" | "workflows"> & {
+  readonly tools: AppTools;
   readonly runId: WorkflowRunId;
   readonly stepId: string;
   readonly idempotencyKey: string;

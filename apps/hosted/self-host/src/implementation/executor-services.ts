@@ -1,3 +1,4 @@
+import { AppCallFailure } from "apps/contracts";
 import { hostedAppCapabilities } from "@executor-js/hosted-server/app-management";
 import { executorSelfHostApiDocument } from "../contracts/api.ts";
 import { AppGitOrigins, AppManagementHost } from "@executor-js/app-management";
@@ -23,6 +24,8 @@ import {
   type Executor,
   type RepositoryBackend,
   AppCallAuthority,
+  type AppCallGrant,
+  type AppCallTarget,
 } from "@executor-js/sdk/core";
 import {
   HostedBackground,
@@ -103,8 +106,16 @@ export const selfHostExecutorServices = <E, R>(
       const background = (work: Effect.Effect<void>) =>
         Effect.forkIn(work, server).pipe(Effect.as(true));
       const ready = yield* Deferred.make<Executor>();
+      const callsReady =
+        yield* Deferred.make<
+          (target: AppCallTarget) => Effect.Effect<AppCallGrant, AppCallFailure>
+        >();
       const { runtime, workflows, declarations, blobs, repositories, readRegistry } =
-        yield* acquire(Deferred.await(ready));
+        yield* acquire(Deferred.await(ready)).pipe(
+          Effect.provideService(AppCallAuthority, (target) =>
+            Effect.flatMap(Deferred.await(callsReady), (authorize) => authorize(target)),
+          ),
+        );
       const registry = remoteRegistry(
         yield* Config.String("EXECUTOR_REGISTRY_URL").pipe(
           Config.withDefault(hostedExecutorOrigin),
@@ -201,6 +212,7 @@ export const selfHostExecutorServices = <E, R>(
       const initialize = yield* organizationDefaults(executor, origin, api.document, false);
       const scheduleAuthority = yield* makeScheduledAuthority(executor);
       const appCallAuthority = yield* makeAppCallAuthority(executor);
+      yield* Deferred.succeed(callsReady, appCallAuthority);
       const hosted = withDeploySetupWake(withExecutorAnalytics(executor));
       const groupDatabase = yield* SqlClient.SqlClient;
       const workflowRequests = yield* workerdHostHandler({
