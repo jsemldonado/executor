@@ -114,6 +114,22 @@ const NativeStep = Schema.declare(
 interface HttpService {
   fetch(request: Request): Promise<Response>;
 }
+const HostFramework = Schema.fromJsonString(
+  Schema.Struct({
+    version: Schema.NonEmptyString,
+    files: Schema.Record(Schema.String, Schema.String),
+  }),
+);
+let hostFramework:
+  | { readonly text: string; readonly framework: typeof HostFramework.Type }
+  | undefined;
+const hostApps = (text: string | undefined) => {
+  if (text === undefined || text === "") return undefined;
+  if (hostFramework?.text !== text)
+    hostFramework = { text, framework: Schema.decodeUnknownSync(HostFramework)(text) };
+  const { version, files } = hostFramework.framework;
+  return { version, files: Effect.succeed(files) };
+};
 interface Environment {
   readonly AUTH: string;
   readonly CREDENTIAL_SECRET: string;
@@ -122,6 +138,7 @@ interface Environment {
   readonly SELF_ORIGIN: string;
   readonly SELF?: HttpService;
   readonly NPM_REGISTRY: string;
+  readonly APPS_FRAMEWORK?: string;
   readonly LOADER: WorkerLoader;
   readonly APP_WORKERS?: number | null;
   readonly APP_WORKER_IDLE_SECONDS?: number | null;
@@ -325,10 +342,12 @@ class AppApi extends RpcTarget {
         const request = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(CompileWorkerApp))(
           input,
         ).pipe(Effect.mapError((cause) => buildFailed("source", cause)));
+        const apps = hostApps(this.#env.APPS_FRAMEWORK);
         const compiled = yield* compileWorkerApp(
           request.files,
           {
             ...(this.#env.NPM_REGISTRY === "" ? {} : { registry: this.#env.NPM_REGISTRY }),
+            ...(apps === undefined ? {} : { apps }),
             ...(this.#env.APPS_PRIVATE_FETCH
               ? {}
               : { tarballFetch: publicTarballFetch(this.#env.PUBLIC_FETCH) }),

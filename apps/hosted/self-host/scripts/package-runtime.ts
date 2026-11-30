@@ -172,6 +172,26 @@ const packageRuntime = Effect.gen(function* () {
     const kind = module.type === "Wasm" ? "wasm" : module.type === "Json" ? "json" : "esModule";
     moduleConfig.push(`(name=${JSON.stringify(module.name)},${kind}=embed "@@RUNTIME@@/${file}")`);
   }
+  const appsDist = path.join(root, "packages/apps/dist");
+  const frameworkFiles: Record<string, string> = {};
+  for (const entry of yield* fs.readDirectory(appsDist, { recursive: true })) {
+    const name = entry.split(path.sep).join("/");
+    if (
+      name.endsWith(".map") ||
+      !(name === "package.json" || name === "runtime.json" || name.startsWith("js/"))
+    )
+      continue;
+    const file = path.join(appsDist, entry);
+    if ((yield* fs.stat(file)).type === "File")
+      frameworkFiles[name] = yield* fs.readFileString(file);
+  }
+  const { version: appsVersion } = Schema.decodeUnknownSync(
+    Schema.fromJsonString(Schema.Struct({ version: Schema.NonEmptyString })),
+  )(frameworkFiles["package.json"] ?? "");
+  yield* fs.writeFileString(
+    path.join(output, "apps-framework.json"),
+    JSON.stringify({ version: appsVersion, files: frameworkFiles }),
+  );
   const internal = (name: string) =>
     Effect.tryPromise(
       () =>
@@ -224,7 +244,7 @@ const config :Workerd.Config = (
   )),
   (name="apps",worker=(
    compatibilityDate="2026-07-30",compatibilityFlags=["nodejs_compat","no_brotli_content_encoding"],modules=[${moduleConfig.join(",")}],
-   bindings=[(name="LOADER",workerLoader=()),(name="DATA",durableObjectNamespace="AppDataSupervisor"),(name="AUTH",text="service-binding"),(name="CREDENTIAL_SECRET",fromEnvironment="EXECUTOR_CREDENTIAL_HANDLE_SECRET"),(name="APPS_PRIVATE_FETCH",json="@@APPS_PRIVATE_FETCH@@"),(name="APP_WORKERS",json="@@APP_WORKERS@@"),(name="APP_WORKER_IDLE_SECONDS",json="@@APP_WORKER_IDLE_SECONDS@@"),(name="PUBLIC_FETCH",service="public"),(name="SELF_ORIGIN",text=@@SELF_ORIGIN@@),(name="NPM_REGISTRY",text=@@NPM_REGISTRY@@),(name="SELF",service=(name="product",entrypoint="SelfOrigin")),(name="HOST",service=(name="product",entrypoint="WorkflowCallbacks")),(name="RUNS",wrapped=(moduleName="cloudflare-runtime:workflows-wrapped-binding",innerBindings=[(name="binding",service=(name="workflows",entrypoint="WorkflowBinding"))]))],
+   bindings=[(name="LOADER",workerLoader=()),(name="DATA",durableObjectNamespace="AppDataSupervisor"),(name="AUTH",text="service-binding"),(name="CREDENTIAL_SECRET",fromEnvironment="EXECUTOR_CREDENTIAL_HANDLE_SECRET"),(name="APPS_PRIVATE_FETCH",json="@@APPS_PRIVATE_FETCH@@"),(name="APP_WORKERS",json="@@APP_WORKERS@@"),(name="APP_WORKER_IDLE_SECONDS",json="@@APP_WORKER_IDLE_SECONDS@@"),(name="PUBLIC_FETCH",service="public"),(name="SELF_ORIGIN",text=@@SELF_ORIGIN@@),(name="NPM_REGISTRY",text=@@NPM_REGISTRY@@),(name="APPS_FRAMEWORK",text=embed "@@RUNTIME@@/apps-framework.json"),(name="SELF",service=(name="product",entrypoint="SelfOrigin")),(name="HOST",service=(name="product",entrypoint="WorkflowCallbacks")),(name="RUNS",wrapped=(moduleName="cloudflare-runtime:workflows-wrapped-binding",innerBindings=[(name="binding",service=(name="workflows",entrypoint="WorkflowBinding"))]))],
    durableObjectNamespaces=[(className="AppDataSupervisor",uniqueKey="executor-app-data",enableSql=true)],durableObjectStorage=(localDisk="app-data")
   )),
   (name="workflows",worker=(
