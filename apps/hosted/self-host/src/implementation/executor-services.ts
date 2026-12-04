@@ -218,7 +218,7 @@ export const selfHostExecutorServices = <E, R>(
       const workflowRequests = yield* workerdHostHandler({
         executor: Effect.succeed(executor),
         blobs,
-      });
+      }).pipe(Effect.provideService(AppCallAuthority, appCallAuthority));
       return Layer.mergeAll(
         Layer.succeed(SelfHostWorkflowRequests, workflowRequests),
         Layer.succeed(SelfHostRegistry, readRegistry),
